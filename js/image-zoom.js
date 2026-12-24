@@ -87,6 +87,9 @@
 
         stage = overlay.querySelector('.lb-stage');
         imgEl = overlay.querySelector('.lb-img');
+        // 禁用图片原生拖拽，避免 PC 拖动平移被浏览器默认拖图打断
+        imgEl.setAttribute('draggable', 'false');
+        stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
         infoEl = overlay.querySelector('.lb-info');
         coordEl = overlay.querySelector('.lb-coord');
         toastEl = overlay.querySelector('.lb-toast');
@@ -165,7 +168,8 @@
                     applyTransform();
                 }
             }
-            if (coordMode && !dragMoved) {
+            // 坐标模式下，鼠标/手指移动或拖动时实时显示坐标
+            if (coordMode) {
                 showCoordAt(e.clientX, e.clientY);
             }
         });
@@ -178,7 +182,8 @@
                 dragging = false;
                 imgEl.classList.remove('lb-dragging');
             }
-            if (wasTap && e.target === imgEl) {
+            // 注意：setPointerCapture 后 e.target 为 stage，故用几何位置判断是否点在图片上
+            if (wasTap && pointOnImg(e.clientX, e.clientY)) {
                 var now = Date.now();
                 if (now - lastTap < 300) {
                     setScale(scale > 1 ? MIN : 2);
@@ -194,6 +199,20 @@
         }
         stage.addEventListener('pointerup', endPointer);
         stage.addEventListener('pointercancel', endPointer);
+
+        // PC 端滚轮缩放（以鼠标位置为中心）
+        stage.addEventListener('wheel', function (e) {
+            if (!overlay.classList.contains('lb-open')) return;
+            e.preventDefault();
+            var factor = e.deltaY < 0 ? 1.25 : 1 / 1.25;
+            zoomAt(scale * factor, e.clientX, e.clientY);
+            if (coordMode) showCoordAt(e.clientX, e.clientY);
+        }, { passive: false });
+    }
+
+    function pointOnImg(clientX, clientY) {
+        var r = imgEl.getBoundingClientRect();
+        return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
     }
 
     function open(index) {
@@ -245,6 +264,23 @@
 
     function setScale(s) {
         scale = Math.max(MIN, Math.min(MAX, s));
+        if (scale === 1) {
+            offsetX = 0;
+            offsetY = 0;
+        }
+        applyTransform();
+    }
+
+    // 以屏幕点 (clientX, clientY) 为中心缩放，保证鼠标下的图点不偏移
+    function zoomAt(s, clientX, clientY) {
+        var next = Math.max(MIN, Math.min(MAX, s));
+        var ratio = next / scale;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        offsetX = (offsetX - (clientX - cx)) * ratio + (clientX - cx);
+        offsetY = (offsetY - (clientY - cy)) * ratio + (clientY - cy);
+        scale = next;
         if (scale === 1) {
             offsetX = 0;
             offsetY = 0;
