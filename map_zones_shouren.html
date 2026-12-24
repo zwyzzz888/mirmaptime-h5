@@ -1,58 +1,18 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="css/image-viewer.css">
+<script src="js/image-zoom.js" defer></script>
+<script src="js/map-nav.js" defer></script>
+<title>兽人副本不迷路</title>
+</head>
 <body>
- <title>兽人副本不迷路</title>
-<script language="javascript">
-
-function getPic(htmlObj){
-
-var zb = {x:0,y:0}
-
-do{
-
-zb.x += htmlObj.offsetLeft
-
-zb.y += htmlObj.offsetTop
-
-htmlObj = htmlObj.offsetParent
-
-}   
-
-while(htmlObj)
-
-return zb
-
-}
-
-function getXY(){
-
-var x = window.event.clientX - getPic(mypic).x;
-var y = window.event.clientY - getPic(mypic).y;
-var str = "X:"+parseInt(x/6)+"\nY:"+parseInt(y/4);
-document.getElementById('result').innerHTML = str;
-}
-
-function clickXY(){
-var x = window.event.clientX - getPic(mypic).x;
-var y = window.event.clientY - getPic(mypic).y;
-var str = "X:"+parseInt(x/6)+"\nY:"+parseInt(y/4);
-alert(str);
-
-}
-
-</script>
-
-<p>
-    <div style="font-size: 16px">使用浏览器缩放图片到合适尺寸</div>
-</p>
-<p>
-    <div id="result" style="font-size: 16px">坐标</div>
-</p>
-
-<div style="padding-left:10px" ><img id=mypic src="images/map_zones_shouren.bmp" onmousemove="getXY()"
-
-onclick="clickXY()" width="600" height="400"></div>
-
+<div class="container">
+<h1 class="map-page-title">兽人副本不迷路</h1>
+<p class="map-page-tip">点击图片放大并查看游戏坐标 · 放大后可双指缩放、拖动</p>
+    <img class="responsive-img zoomable" src="images/map_zones_shouren.bmp" alt="兽人副本不迷路" data-coord-w="100" data-coord-h="100">
+</div>
 </body>
-
 </html>
